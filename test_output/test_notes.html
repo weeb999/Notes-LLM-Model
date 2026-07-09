@@ -1,0 +1,674 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<title>Gradient Descent — Study Notes</title>
+<style>
+pre { line-height: 125%; }
+td.linenos .normal { color: #666666; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+span.linenos { color: #666666; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+td.linenos .special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+.codehilite .hll { background-color: #ffffcc }
+.codehilite { background: #f0f0f0; }
+.codehilite .c { color: #60A0B0; font-style: italic } /* Comment */
+.codehilite .err { border: 1px solid #F00 } /* Error */
+.codehilite .k { color: #007020; font-weight: bold } /* Keyword */
+.codehilite .o { color: #666 } /* Operator */
+.codehilite .ch { color: #60A0B0; font-style: italic } /* Comment.Hashbang */
+.codehilite .cm { color: #60A0B0; font-style: italic } /* Comment.Multiline */
+.codehilite .cp { color: #007020 } /* Comment.Preproc */
+.codehilite .cpf { color: #60A0B0; font-style: italic } /* Comment.PreprocFile */
+.codehilite .c1 { color: #60A0B0; font-style: italic } /* Comment.Single */
+.codehilite .cs { color: #60A0B0; background-color: #FFF0F0 } /* Comment.Special */
+.codehilite .gd { color: #A00000 } /* Generic.Deleted */
+.codehilite .ge { font-style: italic } /* Generic.Emph */
+.codehilite .ges { font-weight: bold; font-style: italic } /* Generic.EmphStrong */
+.codehilite .gr { color: #F00 } /* Generic.Error */
+.codehilite .gh { color: #000080; font-weight: bold } /* Generic.Heading */
+.codehilite .gi { color: #00A000 } /* Generic.Inserted */
+.codehilite .go { color: #888 } /* Generic.Output */
+.codehilite .gp { color: #C65D09; font-weight: bold } /* Generic.Prompt */
+.codehilite .gs { font-weight: bold } /* Generic.Strong */
+.codehilite .gu { color: #800080; font-weight: bold } /* Generic.Subheading */
+.codehilite .gt { color: #04D } /* Generic.Traceback */
+.codehilite .kc { color: #007020; font-weight: bold } /* Keyword.Constant */
+.codehilite .kd { color: #007020; font-weight: bold } /* Keyword.Declaration */
+.codehilite .kn { color: #007020; font-weight: bold } /* Keyword.Namespace */
+.codehilite .kp { color: #007020 } /* Keyword.Pseudo */
+.codehilite .kr { color: #007020; font-weight: bold } /* Keyword.Reserved */
+.codehilite .kt { color: #902000 } /* Keyword.Type */
+.codehilite .m { color: #40A070 } /* Literal.Number */
+.codehilite .s { color: #4070A0 } /* Literal.String */
+.codehilite .na { color: #4070A0 } /* Name.Attribute */
+.codehilite .nb { color: #007020 } /* Name.Builtin */
+.codehilite .nc { color: #0E84B5; font-weight: bold } /* Name.Class */
+.codehilite .no { color: #60ADD5 } /* Name.Constant */
+.codehilite .nd { color: #555; font-weight: bold } /* Name.Decorator */
+.codehilite .ni { color: #D55537; font-weight: bold } /* Name.Entity */
+.codehilite .ne { color: #007020 } /* Name.Exception */
+.codehilite .nf { color: #06287E } /* Name.Function */
+.codehilite .nl { color: #002070; font-weight: bold } /* Name.Label */
+.codehilite .nn { color: #0E84B5; font-weight: bold } /* Name.Namespace */
+.codehilite .nt { color: #062873; font-weight: bold } /* Name.Tag */
+.codehilite .nv { color: #BB60D5 } /* Name.Variable */
+.codehilite .ow { color: #007020; font-weight: bold } /* Operator.Word */
+.codehilite .w { color: #BBB } /* Text.Whitespace */
+.codehilite .mb { color: #40A070 } /* Literal.Number.Bin */
+.codehilite .mf { color: #40A070 } /* Literal.Number.Float */
+.codehilite .mh { color: #40A070 } /* Literal.Number.Hex */
+.codehilite .mi { color: #40A070 } /* Literal.Number.Integer */
+.codehilite .mo { color: #40A070 } /* Literal.Number.Oct */
+.codehilite .sa { color: #4070A0 } /* Literal.String.Affix */
+.codehilite .sb { color: #4070A0 } /* Literal.String.Backtick */
+.codehilite .sc { color: #4070A0 } /* Literal.String.Char */
+.codehilite .dl { color: #4070A0 } /* Literal.String.Delimiter */
+.codehilite .sd { color: #4070A0; font-style: italic } /* Literal.String.Doc */
+.codehilite .s2 { color: #4070A0 } /* Literal.String.Double */
+.codehilite .se { color: #4070A0; font-weight: bold } /* Literal.String.Escape */
+.codehilite .sh { color: #4070A0 } /* Literal.String.Heredoc */
+.codehilite .si { color: #70A0D0; font-style: italic } /* Literal.String.Interpol */
+.codehilite .sx { color: #C65D09 } /* Literal.String.Other */
+.codehilite .sr { color: #235388 } /* Literal.String.Regex */
+.codehilite .s1 { color: #4070A0 } /* Literal.String.Single */
+.codehilite .ss { color: #517918 } /* Literal.String.Symbol */
+.codehilite .bp { color: #007020 } /* Name.Builtin.Pseudo */
+.codehilite .fm { color: #06287E } /* Name.Function.Magic */
+.codehilite .vc { color: #BB60D5 } /* Name.Variable.Class */
+.codehilite .vg { color: #BB60D5 } /* Name.Variable.Global */
+.codehilite .vi { color: #BB60D5 } /* Name.Variable.Instance */
+.codehilite .vm { color: #BB60D5 } /* Name.Variable.Magic */
+.codehilite .il { color: #40A070 } /* Literal.Number.Integer.Long */
+
+@page {
+  size: A4;
+  margin: 2cm 2.2cm;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 11pt;
+  line-height: 1.65;
+  color: #1a1a1a;
+  background: #fff;
+  max-width: 800px;
+  margin: 0 auto;
+  padding: 40px 48px;
+}
+
+.cover {
+  text-align: center;
+  padding: 48px 0 36px;
+  border-bottom: 3px solid #059669;
+  margin-bottom: 36px;
+}
+
+.cover .domain {
+  display: inline-block;
+  background: #059669;
+  color: #fff;
+  font-family: Arial, sans-serif;
+  font-size: 9pt;
+  font-weight: bold;
+  letter-spacing: 1px;
+  padding: 4px 14px;
+  border-radius: 20px;
+  margin-bottom: 16px;
+}
+
+.cover h1 {
+  font-family: Arial, sans-serif;
+  font-size: 26pt;
+  font-weight: 700;
+  color: #111;
+  margin-bottom: 8px;
+  line-height: 1.25;
+}
+
+.cover .meta {
+  font-family: Arial, sans-serif;
+  font-size: 9.5pt;
+  color: #666;
+}
+
+.tags { margin-top: 14px; }
+.tag {
+  display: inline-block;
+  background: #f1f5f9;
+  color: #475569;
+  font-family: Arial, sans-serif;
+  font-size: 8.5pt;
+  padding: 3px 10px;
+  border-radius: 12px;
+  margin: 3px;
+}
+
+section { margin-bottom: 28px; page-break-inside: avoid; }
+
+h2 {
+  font-family: Arial, sans-serif;
+  font-size: 14pt;
+  font-weight: 700;
+  color: #059669;
+  border-left: 4px solid #059669;
+  padding-left: 12px;
+  margin-bottom: 12px;
+  margin-top: 8px;
+}
+
+h4 {
+  font-family: Arial, sans-serif;
+  font-size: 10.5pt;
+  font-weight: 600;
+  color: #222;
+  margin-bottom: 6px;
+}
+
+p { margin-bottom: 10px; text-align: justify; }
+
+.definition-box {
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-left: 4px solid #059669;
+  padding: 16px 20px;
+  border-radius: 6px;
+  font-style: italic;
+  margin-bottom: 28px;
+}
+
+.concept-grid { display: block; }
+.concept-card {
+  background: #fafafa;
+  border: 1px solid #e5e7eb;
+  border-radius: 6px;
+  padding: 14px 16px;
+  margin-bottom: 10px;
+}
+
+ul { margin: 8px 0 12px 24px; }
+li { margin-bottom: 5px; list-style-type: disc; }
+
+.code-block {
+  margin: 16px 0 24px;
+  page-break-inside: avoid;
+}
+
+.code-header {
+  font-family: Arial, sans-serif;
+  font-size: 9pt;
+  font-weight: 600;
+  color: #475569;
+  background: #e2e8f0;
+  padding: 6px 12px;
+  border-radius: 6px 6px 0 0;
+}
+
+.code-desc {
+  font-family: Arial, sans-serif;
+  font-size: 9.5pt;
+  color: #555;
+  background: #f8fafc;
+  padding: 8px 12px;
+  border-left: 1px solid #e2e8f0;
+  border-right: 1px solid #e2e8f0;
+  margin-bottom: 0 !important;
+}
+
+.codehilite {
+  font-family: Consolas, "Courier New", monospace;
+  font-size: 8.5pt;
+  line-height: 1.45;
+  background: #fafafa;
+  border: 1px solid #e2e8f0;
+  border-radius: 0 0 6px 6px;
+  overflow-x: auto;
+  padding: 0;
+}
+
+.codehilite pre { margin: 0; padding: 12px; }
+
+.summary-box {
+  background: #eff6ff;
+  border: 1px solid #bfdbfe;
+  border-radius: 8px;
+  padding: 20px 24px;
+  margin-top: 8px;
+}
+
+.links a { color: #059669; word-break: break-all; }
+
+.footer {
+  text-align: center;
+  font-family: Arial, sans-serif;
+  font-size: 8pt;
+  color: #999;
+  margin-top: 40px;
+  padding-top: 16px;
+  border-top: 1px solid #e5e7eb;
+}
+</style>
+</head>
+<body>
+
+<div class="cover">
+  <div class="domain">ML</div>
+  <h1>Gradient Descent</h1>
+  <div class="meta">AI / ML / DL Study Notes &nbsp;·&nbsp; July 09, 2026</div>
+  <div class="tags"><span class="tag">loss function</span><span class="tag">machine learning</span><span class="tag">optimization</span><span class="tag">gradient</span><span class="tag">learning rate</span></div>
+</div>
+
+<section>
+  <h2>Overview</h2>
+  <p>Gradient Descent is a fundamental optimization algorithm widely used in machine learning and deep learning to train models. Its primary purpose is to minimize a model&#x27;s &#x27;loss function&#x27; (also known as a &#x27;cost function&#x27;), which quantifies how well the model is performing. By iteratively adjusting the model&#x27;s parameters (weights and biases) in the direction of the steepest decrease of the loss function, Gradient Descent guides the model towards an optimal set of parameters that yield the best predictions.</p><p>This algorithm is the backbone of how many machine learning models, from simple linear regression to complex neural networks, learn from data. Understanding Gradient Descent is crucial for anyone delving into the mechanics of model training, as it underpins concepts like learning rates, convergence, and the challenges of optimization in high-dimensional spaces.</p><p>This study note will delve into the mathematical intuition, practical implementation, and common variants of Gradient Descent, providing a solid foundation for its application in various machine learning tasks.</p>
+</section>
+
+<div class="definition-box">
+  <strong>Definition:</strong> Gradient Descent is an iterative first-order optimization algorithm used to find the local minimum of a differentiable function. In machine learning, this function is typically a loss function, and the algorithm iteratively updates a model&#x27;s parameters (weights and biases) by moving in the opposite direction of the gradient of the loss function with respect to those parameters, scaled by a learning rate, until convergence.
+</div>
+
+<section>
+  <h2>Intuition</h2>
+  <p>Imagine you are blindfolded and standing on a mountain. Your goal is to reach the lowest point in the valley. Since you can&#x27;t see, you decide to take small steps. How do you know which way to go? You feel the slope around you. If the ground slopes steeply downwards in one direction, that&#x27;s the path you&#x27;d likely take to go down fastest. You take a small step in that direction, then stop, feel the slope again, and repeat the process.</p><p>In this analogy, the &#x27;mountain&#x27; represents the loss function, and its &#x27;height&#x27; at any point is the value of the loss. Your current position on the mountain corresponds to the current values of your model&#x27;s parameters (weights and biases). The &#x27;slope&#x27; you feel is the &#x27;gradient&#x27; of the loss function – it tells you the direction of the steepest ascent. Since you want to go *down* (minimize loss), you move in the *opposite* direction of the gradient.</p><p>The &#x27;small step&#x27; you take each time is determined by a &#x27;learning rate&#x27;. If your steps are too large, you might overshoot the valley floor or even climb up another hill. If they are too small, it will take a very long time to reach the bottom. Gradient Descent continuously adjusts your position (model parameters) based on the local slope until you reach a point where the slope is flat, indicating you&#x27;ve found a local minimum.</p>
+</section>
+
+<section><h2>Key Concepts</h2><div class="concept-grid"><div class="concept-card"><h4>Loss Function (Cost Function)</h4><p>The loss function quantifies the error between the predicted output of a model and the actual target output. It&#x27;s a measure of how &#x27;bad&#x27; the model&#x27;s predictions are. The goal of Gradient Descent is to minimize this function. Common loss functions include Mean Squared Error (MSE) for regression (e.g., loss = (y - y_pred)^2) and Cross-Entropy for classification.</p></div><div class="concept-card"><h4>Gradient</h4><p>In mathematics, the gradient of a scalar-valued multivariable function is a vector field that points in the direction of the greatest rate of increase of the function. For our loss function, the gradient tells us the direction in which the loss is increasing most rapidly. To minimize the loss, we move in the exact opposite direction of the gradient. It essentially tells us the &#x27;steepness&#x27; and &#x27;direction&#x27; of the slope at our current point.</p></div><div class="concept-card"><h4>Learning Rate (α or η)</h4><p>The learning rate is a hyperparameter that determines the size of the steps taken during each iteration while moving towards the minimum of the loss function. A small learning rate can lead to slow convergence, requiring many iterations. A large learning rate might cause the algorithm to overshoot the minimum, oscillate around it, or even diverge entirely, failing to find a good solution. Choosing an appropriate learning rate is crucial for effective training.</p></div><div class="concept-card"><h4>Local Minima vs. Global Minimum</h4><p>A &#x27;minimum&#x27; is a point where the function&#x27;s value is lower than at any nearby points. A &#x27;global minimum&#x27; is the lowest possible value of the function across its entire domain. A &#x27;local minimum&#x27; is the lowest value within a specific region, but not necessarily the absolute lowest. Gradient Descent is guaranteed to find a local minimum (for convex functions, it&#x27;s also the global minimum), but it might get stuck in a local minimum for non-convex loss functions, which are common in deep learning.</p></div><div class="concept-card"><h4>Convex vs. Non-Convex Functions</h4><p>A function is &#x27;convex&#x27; if a line segment connecting any two points on its graph lies entirely above or on the graph. For convex loss functions, any local minimum is also a global minimum, making optimization straightforward. Many simple models like linear regression have convex loss functions. &#x27;Non-convex&#x27; functions, common in deep learning (e.g., neural networks), have multiple local minima and saddle points, making optimization more challenging as Gradient Descent might get trapped in suboptimal solutions.</p></div></div></section>
+<section class="detail-section"><h2>How It Works: The Gradient Descent Algorithm</h2><p>The Gradient Descent algorithm operates in an iterative fashion, progressively refining the model&#x27;s parameters to reduce the loss. Each iteration involves calculating the gradient of the loss function with respect to the current parameters and then updating these parameters in the direction opposite to the gradient. This process continues until a stopping criterion is met, typically when the change in loss or parameters becomes very small, or a maximum number of iterations is reached.</p><p>Let&#x27;s denote the model&#x27;s parameters as a vector θ (theta), which can include weights and biases. The loss function is J(θ). The goal is to find θ that minimizes J(θ).</p><ul><li>**Step 1: Initialization**
+    Initialize the model&#x27;s parameters (θ) with some arbitrary values, often small random numbers. The starting point can influence which local minimum is found in non-convex landscapes.</li><li>**Step 2: Calculate the Gradient**
+    Compute the gradient of the loss function J(θ) with respect to each parameter in θ. This involves calculating partial derivatives. The gradient, ∇J(θ), is a vector containing these partial derivatives:
+    ∇J(θ) = [∂J/∂θ₁, ∂J/∂θ₂, ..., ∂J/∂θ_n]
+    This vector points in the direction of the steepest ascent of the loss function at the current parameter values.</li><li>**Step 3: Update Parameters**
+    Adjust the parameters by moving in the opposite direction of the gradient, scaled by the learning rate (α):
+    θ_new = θ_old - α * ∇J(θ_old)
+    Each parameter θ_i is updated as: θ_i_new = θ_i_old - α * (∂J/∂θ_i_old).</li><li>**Step 4: Iterate**
+    Repeat Steps 2 and 3 for a fixed number of iterations (epochs) or until the change in the loss function or the parameters falls below a predefined threshold (convergence criterion). When the gradient approaches zero, it indicates that a minimum has been reached (or a saddle point).</li></ul></section><section class="detail-section"><h2>Variants of Gradient Descent</h2><p>While the core idea of moving opposite to the gradient remains, different ways of calculating the gradient from the dataset lead to various Gradient Descent variants, each with its own advantages and disadvantages.</p><ul><li>**Batch Gradient Descent (BGD)**
+    In BGD, the gradient of the loss function is calculated using *all* training examples in the dataset. This means that each parameter update requires processing the entire dataset. While BGD provides a stable gradient and often converges to the global minimum for convex functions, it can be computationally very expensive and slow for large datasets, as it needs to load and process all data before a single update.</li><li>**Stochastic Gradient Descent (SGD)**
+    Unlike BGD, SGD updates the model parameters after processing *each single training example*. This makes the updates much faster and allows the algorithm to escape local minima due to the noisy nature of the gradients. However, the frequent updates with high variance can cause the loss function to fluctuate significantly, making it harder to converge smoothly. SGD is often preferred for very large datasets where BGD is infeasible.</li><li>**Mini-Batch Gradient Descent (MBGD)**
+    Mini-Batch GD strikes a balance between BGD and SGD. Instead of using all examples or just one, it computes the gradient using a small, randomly selected subset (a &#x27;mini-batch&#x27;) of the training data. This offers a good compromise: it reduces the variance of the parameter updates compared to SGD, leading to more stable convergence, while still being more computationally efficient than BGD for large datasets. Mini-batch sizes typically range from 16 to 512. This is the most common variant used in deep learning.</li></ul></section><section class="detail-section"><h2>Challenges and Solutions in Gradient Descent</h2><p>Optimizing models with Gradient Descent is not always straightforward. Several challenges can arise, particularly in complex, high-dimensional loss landscapes. Understanding these issues and their common solutions is vital for effective model training.</p><ul><li>**Choosing the Learning Rate:**
+    - **Challenge:** A learning rate that is too high can cause oscillations or divergence. One that is too low can lead to extremely slow convergence.
+    - **Solution:** Techniques include learning rate schedules (decreasing the learning rate over time), and adaptive learning rate optimizers like Adam, RMSprop, and Adagrad, which automatically adjust the learning rate for each parameter based on past gradients.</li><li>**Getting Stuck in Local Minima or Saddle Points:**
+    - **Challenge:** For non-convex loss functions (common in deep learning), Gradient Descent might converge to a local minimum that is not the global optimum, or get stuck at a saddle point (where the gradient is zero but it&#x27;s not a minimum).
+    - **Solution:** Strategies include using different initialization points, employing momentum (which helps overcome small obstacles and accelerate through flat regions), using more advanced optimizers, or the inherent noise of SGD/Mini-Batch GD can sometimes help escape shallow local minima.</li><li>**Vanishing and Exploding Gradients:**
+    - **Challenge:** Particularly in deep neural networks, gradients can become extremely small (vanishing) or extremely large (exploding) as they propagate back through many layers. Vanishing gradients hinder learning in early layers, while exploding gradients lead to unstable training.
+    - **Solution:** Techniques like careful weight initialization, batch normalization, gradient clipping (to prevent exploding gradients), and using activation functions like ReLU are employed to mitigate these issues.</li><li>**Scaling of Features:**
+    - **Challenge:** If features have vastly different scales, the loss function can become elongated and narrow, making it difficult for Gradient Descent to find the minimum efficiently. It might oscillate along the narrow dimensions.
+    - **Solution:** Feature scaling (e.g., standardization or normalization) ensures all features contribute equally to the gradient calculation and results in a more spherical loss landscape, allowing Gradient Descent to converge faster and more directly.</li></ul></section>
+<div class="code-block"><div class="code-header">Example 1 — python</div><p class="code-desc">This code demonstrates Batch Gradient Descent for a simple linear regression model (y = wx + b). It first generates synthetic data. Then, it initializes the weight `w` and bias `b`. The core of the algorithm is the `for` loop, which iterates for a specified number of `epochs`. In each epoch, it calculates predictions for *all* data points, computes the mean squared error loss, and then calculates the gradients of this loss with respect to `w` and `b` using the entire dataset. Finally, it updates `w` and `b` by subtracting the learning rate times their respective gradients. This example shows the manual calculation of gradients, providing a clear view of the underlying mathematical updates.</p><div class="codehilite"><table class="codehilitetable"><tr><td class="linenos"><div class="linenodiv"><pre><span class="normal"> 1</span>
+<span class="normal"> 2</span>
+<span class="normal"> 3</span>
+<span class="normal"> 4</span>
+<span class="normal"> 5</span>
+<span class="normal"> 6</span>
+<span class="normal"> 7</span>
+<span class="normal"> 8</span>
+<span class="normal"> 9</span>
+<span class="normal">10</span>
+<span class="normal">11</span>
+<span class="normal">12</span>
+<span class="normal">13</span>
+<span class="normal">14</span>
+<span class="normal">15</span>
+<span class="normal">16</span>
+<span class="normal">17</span>
+<span class="normal">18</span>
+<span class="normal">19</span>
+<span class="normal">20</span>
+<span class="normal">21</span>
+<span class="normal">22</span>
+<span class="normal">23</span>
+<span class="normal">24</span>
+<span class="normal">25</span>
+<span class="normal">26</span>
+<span class="normal">27</span>
+<span class="normal">28</span>
+<span class="normal">29</span>
+<span class="normal">30</span>
+<span class="normal">31</span>
+<span class="normal">32</span>
+<span class="normal">33</span>
+<span class="normal">34</span>
+<span class="normal">35</span>
+<span class="normal">36</span>
+<span class="normal">37</span>
+<span class="normal">38</span>
+<span class="normal">39</span>
+<span class="normal">40</span>
+<span class="normal">41</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="c1"># Example 1: Simple Linear Regression with Batch Gradient Descent (Manual Calculation)</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+
+<span class="c1"># 1. Generate some synthetic data</span>
+<span class="n">X</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">4</span><span class="p">,</span> <span class="mi">5</span><span class="p">])</span>
+<span class="n">y</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="mi">2</span><span class="p">,</span> <span class="mi">4</span><span class="p">,</span> <span class="mi">5</span><span class="p">,</span> <span class="mi">4</span><span class="p">,</span> <span class="mi">5</span><span class="p">])</span> <span class="c1"># y = 0.6*x + 2.2 (approx)</span>
+
+<span class="c1"># 2. Initialize parameters (weight &#39;w&#39; and bias &#39;b&#39;)</span>
+<span class="n">w</span> <span class="o">=</span> <span class="mf">0.0</span> <span class="c1"># Initial weight</span>
+<span class="n">b</span> <span class="o">=</span> <span class="mf">0.0</span> <span class="c1"># Initial bias</span>
+
+<span class="c1"># 3. Hyperparameters</span>
+<span class="n">learning_rate</span> <span class="o">=</span> <span class="mf">0.01</span>
+<span class="n">epochs</span> <span class="o">=</span> <span class="mi">1000</span> <span class="c1"># Number of iterations</span>
+<span class="n">n</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">X</span><span class="p">)</span> <span class="c1"># Number of data points</span>
+
+<span class="c1"># 4. Gradient Descent Loop</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">&quot;Batch Gradient Descent (Manual)&quot;</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Initial: w=</span><span class="si">{</span><span class="n">w</span><span class="si">:</span><span class="s2">.4f</span><span class="si">}</span><span class="s2">, b=</span><span class="si">{</span><span class="n">b</span><span class="si">:</span><span class="s2">.4f</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+
+<span class="k">for</span> <span class="n">epoch</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">epochs</span><span class="p">):</span>
+    <span class="c1"># Calculate predictions</span>
+    <span class="n">y_pred</span> <span class="o">=</span> <span class="n">w</span> <span class="o">*</span> <span class="n">X</span> <span class="o">+</span> <span class="n">b</span>
+
+    <span class="c1"># Calculate the Mean Squared Error (MSE) loss</span>
+    <span class="n">loss</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">mean</span><span class="p">((</span><span class="n">y_pred</span> <span class="o">-</span> <span class="n">y</span><span class="p">)</span><span class="o">**</span><span class="mi">2</span><span class="p">)</span>
+
+    <span class="c1"># Calculate gradients of the loss with respect to w and b</span>
+    <span class="c1"># dL/dw = (2/N) * sum((y_pred - y) * X)</span>
+    <span class="c1"># dL/db = (2/N) * sum(y_pred - y)</span>
+    <span class="n">dw</span> <span class="o">=</span> <span class="p">(</span><span class="mi">2</span><span class="o">/</span><span class="n">n</span><span class="p">)</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">sum</span><span class="p">((</span><span class="n">y_pred</span> <span class="o">-</span> <span class="n">y</span><span class="p">)</span> <span class="o">*</span> <span class="n">X</span><span class="p">)</span>
+    <span class="n">db</span> <span class="o">=</span> <span class="p">(</span><span class="mi">2</span><span class="o">/</span><span class="n">n</span><span class="p">)</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="n">y_pred</span> <span class="o">-</span> <span class="n">y</span><span class="p">)</span>
+
+    <span class="c1"># Update parameters</span>
+    <span class="n">w</span> <span class="o">=</span> <span class="n">w</span> <span class="o">-</span> <span class="n">learning_rate</span> <span class="o">*</span> <span class="n">dw</span>
+    <span class="n">b</span> <span class="o">=</span> <span class="n">b</span> <span class="o">-</span> <span class="n">learning_rate</span> <span class="o">*</span> <span class="n">db</span>
+
+    <span class="k">if</span> <span class="p">(</span><span class="n">epoch</span> <span class="o">+</span> <span class="mi">1</span><span class="p">)</span> <span class="o">%</span> <span class="mi">100</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
+        <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Epoch </span><span class="si">{</span><span class="n">epoch</span><span class="o">+</span><span class="mi">1</span><span class="si">}</span><span class="s2">: Loss=</span><span class="si">{</span><span class="n">loss</span><span class="si">:</span><span class="s2">.4f</span><span class="si">}</span><span class="s2">, w=</span><span class="si">{</span><span class="n">w</span><span class="si">:</span><span class="s2">.4f</span><span class="si">}</span><span class="s2">, b=</span><span class="si">{</span><span class="n">b</span><span class="si">:</span><span class="s2">.4f</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;</span><span class="se">\n</span><span class="s2">Final parameters: w=</span><span class="si">{</span><span class="n">w</span><span class="si">:</span><span class="s2">.4f</span><span class="si">}</span><span class="s2">, b=</span><span class="si">{</span><span class="n">b</span><span class="si">:</span><span class="s2">.4f</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+</code></pre></div></td></tr></table></div>
+</div><div class="code-block"><div class="code-header">Example 2 — python</div><p class="code-desc">This example refactors the previous one using NumPy&#x27;s vectorized operations, which are much more efficient for larger datasets. It explicitly adds a bias term (a column of ones) to the input features `X`, allowing a single `theta` vector to represent both the bias and the weight. The prediction `y_pred` is calculated using matrix multiplication (`X_b.dot(theta)`). The gradient calculation is also vectorized using `X_b.T.dot(errors)`, significantly simplifying the code and improving performance. This is the standard way Gradient Descent is implemented in practice, especially for multi-dimensional problems.</p><div class="codehilite"><table class="codehilitetable"><tr><td class="linenos"><div class="linenodiv"><pre><span class="normal"> 1</span>
+<span class="normal"> 2</span>
+<span class="normal"> 3</span>
+<span class="normal"> 4</span>
+<span class="normal"> 5</span>
+<span class="normal"> 6</span>
+<span class="normal"> 7</span>
+<span class="normal"> 8</span>
+<span class="normal"> 9</span>
+<span class="normal">10</span>
+<span class="normal">11</span>
+<span class="normal">12</span>
+<span class="normal">13</span>
+<span class="normal">14</span>
+<span class="normal">15</span>
+<span class="normal">16</span>
+<span class="normal">17</span>
+<span class="normal">18</span>
+<span class="normal">19</span>
+<span class="normal">20</span>
+<span class="normal">21</span>
+<span class="normal">22</span>
+<span class="normal">23</span>
+<span class="normal">24</span>
+<span class="normal">25</span>
+<span class="normal">26</span>
+<span class="normal">27</span>
+<span class="normal">28</span>
+<span class="normal">29</span>
+<span class="normal">30</span>
+<span class="normal">31</span>
+<span class="normal">32</span>
+<span class="normal">33</span>
+<span class="normal">34</span>
+<span class="normal">35</span>
+<span class="normal">36</span>
+<span class="normal">37</span>
+<span class="normal">38</span>
+<span class="normal">39</span>
+<span class="normal">40</span>
+<span class="normal">41</span>
+<span class="normal">42</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="c1"># Example 2: Linear Regression with Batch Gradient Descent (Vectorized using NumPy)</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+
+<span class="c1"># 1. Generate some synthetic data</span>
+<span class="n">X</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([[</span><span class="mi">1</span><span class="p">],</span> <span class="p">[</span><span class="mi">2</span><span class="p">],</span> <span class="p">[</span><span class="mi">3</span><span class="p">],</span> <span class="p">[</span><span class="mi">4</span><span class="p">],</span> <span class="p">[</span><span class="mi">5</span><span class="p">]])</span> <span class="c1"># Input features (N, 1)</span>
+<span class="n">y</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([[</span><span class="mi">2</span><span class="p">],</span> <span class="p">[</span><span class="mi">4</span><span class="p">],</span> <span class="p">[</span><span class="mi">5</span><span class="p">],</span> <span class="p">[</span><span class="mi">4</span><span class="p">],</span> <span class="p">[</span><span class="mi">5</span><span class="p">]])</span> <span class="c1"># Target values (N, 1)</span>
+
+<span class="c1"># Add a bias term (intercept) to X</span>
+<span class="n">X_b</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">c_</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">ones</span><span class="p">((</span><span class="nb">len</span><span class="p">(</span><span class="n">X</span><span class="p">),</span> <span class="mi">1</span><span class="p">)),</span> <span class="n">X</span><span class="p">]</span> <span class="c1"># Add x0 = 1 to each instance</span>
+
+<span class="c1"># 2. Initialize parameters (theta: [bias, weight])</span>
+<span class="n">theta</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">randn</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span> <span class="c1"># Random initialization (2x1 vector)</span>
+
+<span class="c1"># 3. Hyperparameters</span>
+<span class="n">learning_rate</span> <span class="o">=</span> <span class="mf">0.01</span>
+<span class="n">epochs</span> <span class="o">=</span> <span class="mi">1000</span>
+<span class="n">m</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">X_b</span><span class="p">)</span> <span class="c1"># Number of training examples</span>
+
+<span class="c1"># 4. Gradient Descent Loop</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">&quot;</span><span class="se">\n</span><span class="s2">Batch Gradient Descent (Vectorized)&quot;</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Initial theta: </span><span class="si">{</span><span class="n">theta</span><span class="o">.</span><span class="n">flatten</span><span class="p">()</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+
+<span class="k">for</span> <span class="n">epoch</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">epochs</span><span class="p">):</span>
+    <span class="c1"># Calculate predictions (h_theta(X) = X_b * theta)</span>
+    <span class="n">predictions</span> <span class="o">=</span> <span class="n">X_b</span><span class="o">.</span><span class="n">dot</span><span class="p">(</span><span class="n">theta</span><span class="p">)</span>
+
+    <span class="c1"># Calculate the error</span>
+    <span class="n">errors</span> <span class="o">=</span> <span class="n">predictions</span> <span class="o">-</span> <span class="n">y</span>
+
+    <span class="c1"># Calculate gradients (vectorized form: (2/m) * X_b_transpose * errors)</span>
+    <span class="n">gradients</span> <span class="o">=</span> <span class="p">(</span><span class="mi">2</span><span class="o">/</span><span class="n">m</span><span class="p">)</span> <span class="o">*</span> <span class="n">X_b</span><span class="o">.</span><span class="n">T</span><span class="o">.</span><span class="n">dot</span><span class="p">(</span><span class="n">errors</span><span class="p">)</span>
+
+    <span class="c1"># Update parameters</span>
+    <span class="n">theta</span> <span class="o">=</span> <span class="n">theta</span> <span class="o">-</span> <span class="n">learning_rate</span> <span class="o">*</span> <span class="n">gradients</span>
+
+    <span class="c1"># Calculate MSE loss (optional, for monitoring)</span>
+    <span class="n">loss</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="n">errors</span><span class="o">**</span><span class="mi">2</span><span class="p">)</span>
+
+    <span class="k">if</span> <span class="p">(</span><span class="n">epoch</span> <span class="o">+</span> <span class="mi">1</span><span class="p">)</span> <span class="o">%</span> <span class="mi">100</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
+        <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Epoch </span><span class="si">{</span><span class="n">epoch</span><span class="o">+</span><span class="mi">1</span><span class="si">}</span><span class="s2">: Loss=</span><span class="si">{</span><span class="n">loss</span><span class="si">:</span><span class="s2">.4f</span><span class="si">}</span><span class="s2">, theta=</span><span class="si">{</span><span class="n">theta</span><span class="o">.</span><span class="n">flatten</span><span class="p">()</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;</span><span class="se">\n</span><span class="s2">Final parameters (bias, weight): </span><span class="si">{</span><span class="n">theta</span><span class="o">.</span><span class="n">flatten</span><span class="p">()</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+</code></pre></div></td></tr></table></div>
+</div><div class="code-block"><div class="code-header">Example 3 — python</div><p class="code-desc">This example conceptually illustrates the critical role of the learning rate. It defines a simple quadratic function `f(x) = x^2`, whose minimum is at `x=0`. The `gradient_descent_simulation` function takes a starting point, a learning rate, and the number of iterations. It repeatedly calculates the gradient (which is `2x` for `x^2`) and updates `x`. The code then runs this simulation with three different learning rates: an optimal one, one that is too high (causing divergence or oscillation), and one that is too low (leading to slow convergence). By observing the `path` arrays, one can visually understand how crucial the learning rate is for efficient and stable convergence.</p><div class="codehilite"><table class="codehilitetable"><tr><td class="linenos"><div class="linenodiv"><pre><span class="normal"> 1</span>
+<span class="normal"> 2</span>
+<span class="normal"> 3</span>
+<span class="normal"> 4</span>
+<span class="normal"> 5</span>
+<span class="normal"> 6</span>
+<span class="normal"> 7</span>
+<span class="normal"> 8</span>
+<span class="normal"> 9</span>
+<span class="normal">10</span>
+<span class="normal">11</span>
+<span class="normal">12</span>
+<span class="normal">13</span>
+<span class="normal">14</span>
+<span class="normal">15</span>
+<span class="normal">16</span>
+<span class="normal">17</span>
+<span class="normal">18</span>
+<span class="normal">19</span>
+<span class="normal">20</span>
+<span class="normal">21</span>
+<span class="normal">22</span>
+<span class="normal">23</span>
+<span class="normal">24</span>
+<span class="normal">25</span>
+<span class="normal">26</span>
+<span class="normal">27</span>
+<span class="normal">28</span>
+<span class="normal">29</span>
+<span class="normal">30</span>
+<span class="normal">31</span>
+<span class="normal">32</span>
+<span class="normal">33</span>
+<span class="normal">34</span>
+<span class="normal">35</span>
+<span class="normal">36</span>
+<span class="normal">37</span>
+<span class="normal">38</span>
+<span class="normal">39</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="c1"># Example 3: Illustrating Learning Rate Impact (Conceptual)</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">gradient_descent_simulation</span><span class="p">(</span><span class="n">start_x</span><span class="p">,</span> <span class="n">learning_rate</span><span class="p">,</span> <span class="n">iterations</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Simulates gradient descent for a simple quadratic function f(x) = x^2&quot;&quot;&quot;</span>
+    <span class="n">x</span> <span class="o">=</span> <span class="n">start_x</span>
+    <span class="n">path</span> <span class="o">=</span> <span class="p">[</span><span class="n">x</span><span class="p">]</span>
+    <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">iterations</span><span class="p">):</span>
+        <span class="c1"># Gradient of f(x) = x^2 is f&#39;(x) = 2x</span>
+        <span class="n">gradient</span> <span class="o">=</span> <span class="mi">2</span> <span class="o">*</span> <span class="n">x</span>
+        <span class="n">x</span> <span class="o">=</span> <span class="n">x</span> <span class="o">-</span> <span class="n">learning_rate</span> <span class="o">*</span> <span class="n">gradient</span>
+        <span class="n">path</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">x</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="n">path</span><span class="p">)</span>
+
+<span class="c1"># Function to minimize: f(x) = x^2 (minimum at x=0)</span>
+
+<span class="n">start_point</span> <span class="o">=</span> <span class="mf">5.0</span>
+<span class="n">iterations</span> <span class="o">=</span> <span class="mi">10</span>
+
+<span class="c1"># Case 1: Optimal learning rate</span>
+<span class="n">learning_rate_optimal</span> <span class="o">=</span> <span class="mf">0.1</span>
+<span class="n">path_optimal</span> <span class="o">=</span> <span class="n">gradient_descent_simulation</span><span class="p">(</span><span class="n">start_point</span><span class="p">,</span> <span class="n">learning_rate_optimal</span><span class="p">,</span> <span class="n">iterations</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">&quot;</span><span class="se">\n</span><span class="s2">Learning Rate Impact: f(x) = x^2&quot;</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Optimal LR (</span><span class="si">{</span><span class="n">learning_rate_optimal</span><span class="si">}</span><span class="s2">): </span><span class="si">{</span><span class="n">path_optimal</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+
+<span class="c1"># Case 2: Too high learning rate (overshooting/divergence)</span>
+<span class="n">learning_rate_high</span> <span class="o">=</span> <span class="mf">0.6</span> <span class="c1"># For x^2, LR &gt; 0.5 will diverge</span>
+<span class="n">path_high</span> <span class="o">=</span> <span class="n">gradient_descent_simulation</span><span class="p">(</span><span class="n">start_point</span><span class="p">,</span> <span class="n">learning_rate_high</span><span class="p">,</span> <span class="n">iterations</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;High LR (</span><span class="si">{</span><span class="n">learning_rate_high</span><span class="si">}</span><span class="s2">): </span><span class="si">{</span><span class="n">path_high</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+
+<span class="c1"># Case 3: Too low learning rate (slow convergence)</span>
+<span class="n">learning_rate_low</span> <span class="o">=</span> <span class="mf">0.01</span>
+<span class="n">path_low</span> <span class="o">=</span> <span class="n">gradient_descent_simulation</span><span class="p">(</span><span class="n">start_point</span><span class="p">,</span> <span class="n">learning_rate_low</span><span class="p">,</span> <span class="n">iterations</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Low LR (</span><span class="si">{</span><span class="n">learning_rate_low</span><span class="si">}</span><span class="s2">): </span><span class="si">{</span><span class="n">path_low</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+
+<span class="c1"># Observe how the values in &#39;path&#39; array change for each learning rate.</span>
+<span class="c1"># Optimal LR quickly approaches 0.</span>
+<span class="c1"># High LR oscillates and diverges.</span>
+<span class="c1"># Low LR approaches 0 very slowly.</span>
+</code></pre></div></td></tr></table></div>
+</div><div class="code-block"><div class="code-header">Example 4 — python</div><p class="code-desc">This code demonstrates Stochastic Gradient Descent (SGD). Unlike Batch GD, where parameters are updated after processing *all* data points, SGD updates parameters after processing *each individual data point*. In the loop, it iterates through shuffled indices of the dataset. For each single data point `(x_i, y_i)`, it calculates a prediction, computes the loss, and then immediately calculates the gradients and updates the parameters `w` and `b`. This frequent updating leads to a more &#x27;noisy&#x27; but often faster convergence, especially for very large datasets, and can help escape shallow local minima. The `avg_epoch_loss` is calculated to monitor the overall progress per epoch, even though updates happen per sample.</p><div class="codehilite"><table class="codehilitetable"><tr><td class="linenos"><div class="linenodiv"><pre><span class="normal"> 1</span>
+<span class="normal"> 2</span>
+<span class="normal"> 3</span>
+<span class="normal"> 4</span>
+<span class="normal"> 5</span>
+<span class="normal"> 6</span>
+<span class="normal"> 7</span>
+<span class="normal"> 8</span>
+<span class="normal"> 9</span>
+<span class="normal">10</span>
+<span class="normal">11</span>
+<span class="normal">12</span>
+<span class="normal">13</span>
+<span class="normal">14</span>
+<span class="normal">15</span>
+<span class="normal">16</span>
+<span class="normal">17</span>
+<span class="normal">18</span>
+<span class="normal">19</span>
+<span class="normal">20</span>
+<span class="normal">21</span>
+<span class="normal">22</span>
+<span class="normal">23</span>
+<span class="normal">24</span>
+<span class="normal">25</span>
+<span class="normal">26</span>
+<span class="normal">27</span>
+<span class="normal">28</span>
+<span class="normal">29</span>
+<span class="normal">30</span>
+<span class="normal">31</span>
+<span class="normal">32</span>
+<span class="normal">33</span>
+<span class="normal">34</span>
+<span class="normal">35</span>
+<span class="normal">36</span>
+<span class="normal">37</span>
+<span class="normal">38</span>
+<span class="normal">39</span>
+<span class="normal">40</span>
+<span class="normal">41</span>
+<span class="normal">42</span>
+<span class="normal">43</span>
+<span class="normal">44</span>
+<span class="normal">45</span>
+<span class="normal">46</span>
+<span class="normal">47</span>
+<span class="normal">48</span>
+<span class="normal">49</span>
+<span class="normal">50</span>
+<span class="normal">51</span>
+<span class="normal">52</span>
+<span class="normal">53</span>
+<span class="normal">54</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="c1"># Example 4: Simple Linear Regression with Stochastic Gradient Descent (SGD)</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+
+<span class="c1"># 1. Generate some synthetic data</span>
+<span class="n">X</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">4</span><span class="p">,</span> <span class="mi">5</span><span class="p">])</span>
+<span class="n">y</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="mi">2</span><span class="p">,</span> <span class="mi">4</span><span class="p">,</span> <span class="mi">5</span><span class="p">,</span> <span class="mi">4</span><span class="p">,</span> <span class="mi">5</span><span class="p">])</span>
+
+<span class="c1"># 2. Initialize parameters</span>
+<span class="n">w</span> <span class="o">=</span> <span class="mf">0.0</span>
+<span class="n">b</span> <span class="o">=</span> <span class="mf">0.0</span>
+
+<span class="c1"># 3. Hyperparameters</span>
+<span class="n">learning_rate</span> <span class="o">=</span> <span class="mf">0.01</span>
+<span class="n">epochs</span> <span class="o">=</span> <span class="mi">50</span> <span class="c1"># Fewer epochs needed as updates are more frequent</span>
+<span class="n">n</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">X</span><span class="p">)</span>
+
+<span class="c1"># 4. SGD Loop</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">&quot;</span><span class="se">\n</span><span class="s2">Stochastic Gradient Descent&quot;</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Initial: w=</span><span class="si">{</span><span class="n">w</span><span class="si">:</span><span class="s2">.4f</span><span class="si">}</span><span class="s2">, b=</span><span class="si">{</span><span class="n">b</span><span class="si">:</span><span class="s2">.4f</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+
+<span class="k">for</span> <span class="n">epoch</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">epochs</span><span class="p">):</span>
+    <span class="c1"># Shuffle the dataset for each epoch to ensure randomness</span>
+    <span class="n">indices</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="n">n</span><span class="p">)</span>
+    <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">shuffle</span><span class="p">(</span><span class="n">indices</span><span class="p">)</span>
+
+    <span class="n">current_epoch_loss</span> <span class="o">=</span> <span class="mi">0</span>
+
+    <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="n">indices</span><span class="p">:</span> <span class="c1"># Iterate over each single data point</span>
+        <span class="n">x_i</span> <span class="o">=</span> <span class="n">X</span><span class="p">[</span><span class="n">i</span><span class="p">]</span>
+        <span class="n">y_i</span> <span class="o">=</span> <span class="n">y</span><span class="p">[</span><span class="n">i</span><span class="p">]</span>
+
+        <span class="c1"># Calculate prediction for a single data point</span>
+        <span class="n">y_pred_i</span> <span class="o">=</span> <span class="n">w</span> <span class="o">*</span> <span class="n">x_i</span> <span class="o">+</span> <span class="n">b</span>
+
+        <span class="c1"># Calculate loss for this single point</span>
+        <span class="n">loss_i</span> <span class="o">=</span> <span class="p">(</span><span class="n">y_pred_i</span> <span class="o">-</span> <span class="n">y_i</span><span class="p">)</span><span class="o">**</span><span class="mi">2</span>
+        <span class="n">current_epoch_loss</span> <span class="o">+=</span> <span class="n">loss_i</span>
+
+        <span class="c1"># Calculate gradients for this single data point</span>
+        <span class="c1"># For MSE: dL/dw_i = 2 * (y_pred_i - y_i) * x_i</span>
+        <span class="c1"># For MSE: dL/db_i = 2 * (y_pred_i - y_i)</span>
+        <span class="n">dw_i</span> <span class="o">=</span> <span class="mi">2</span> <span class="o">*</span> <span class="p">(</span><span class="n">y_pred_i</span> <span class="o">-</span> <span class="n">y_i</span><span class="p">)</span> <span class="o">*</span> <span class="n">x_i</span>
+        <span class="n">db_i</span> <span class="o">=</span> <span class="mi">2</span> <span class="o">*</span> <span class="p">(</span><span class="n">y_pred_i</span> <span class="o">-</span> <span class="n">y_i</span><span class="p">)</span>
+
+        <span class="c1"># Update parameters immediately after each data point</span>
+        <span class="n">w</span> <span class="o">=</span> <span class="n">w</span> <span class="o">-</span> <span class="n">learning_rate</span> <span class="o">*</span> <span class="n">dw_i</span>
+        <span class="n">b</span> <span class="o">=</span> <span class="n">b</span> <span class="o">-</span> <span class="n">learning_rate</span> <span class="o">*</span> <span class="n">db_i</span>
+    
+    <span class="c1"># Average loss for the epoch</span>
+    <span class="n">avg_epoch_loss</span> <span class="o">=</span> <span class="n">current_epoch_loss</span> <span class="o">/</span> <span class="n">n</span>
+    <span class="k">if</span> <span class="p">(</span><span class="n">epoch</span> <span class="o">+</span> <span class="mi">1</span><span class="p">)</span> <span class="o">%</span> <span class="mi">10</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
+        <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Epoch </span><span class="si">{</span><span class="n">epoch</span><span class="o">+</span><span class="mi">1</span><span class="si">}</span><span class="s2">: Avg Loss=</span><span class="si">{</span><span class="n">avg_epoch_loss</span><span class="si">:</span><span class="s2">.4f</span><span class="si">}</span><span class="s2">, w=</span><span class="si">{</span><span class="n">w</span><span class="si">:</span><span class="s2">.4f</span><span class="si">}</span><span class="s2">, b=</span><span class="si">{</span><span class="n">b</span><span class="si">:</span><span class="s2">.4f</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;</span><span class="se">\n</span><span class="s2">Final parameters: w=</span><span class="si">{</span><span class="n">w</span><span class="si">:</span><span class="s2">.4f</span><span class="si">}</span><span class="s2">, b=</span><span class="si">{</span><span class="n">b</span><span class="si">:</span><span class="s2">.4f</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+</code></pre></div></td></tr></table></div>
+</div>
+<section><h2>Real-World Applications</h2><ul class="check-list"><li>**Training Neural Networks:** Gradient Descent and its variants (Mini-Batch GD, Adam, RMSprop) are the core algorithms used to train virtually all deep learning models, from image recognition (CNNs) to natural language processing (RNNs, Transformers).</li><li>**Linear and Logistic Regression:** While analytical solutions exist for simple linear regression, Gradient Descent is widely used, especially when dealing with large datasets or when extending to more complex models like logistic regression, where no closed-form solution exists.</li><li>**Support Vector Machines (SVMs):** For large datasets, training SVMs can be done efficiently using SGD or its variants, particularly for the primal form of the SVM objective function.</li><li>**Recommendation Systems:** Many collaborative filtering and matrix factorization techniques used in recommendation systems rely on Gradient Descent to learn user and item embeddings.</li><li>**Reinforcement Learning:** In many reinforcement learning algorithms (e.g., policy gradient methods), Gradient Descent is used to optimize the policy parameters to maximize expected rewards.</li></ul></section>
+<section><h2>Common Mistakes</h2><ul class="warn-list"><li>**Incorrect Learning Rate:**
+    - **Mistake:** Setting the learning rate too high causes the algorithm to overshoot the minimum, oscillate, or diverge. Setting it too low results in extremely slow convergence.
+    - **How to Avoid:** Start with a moderately small learning rate (e.g., 0.1, 0.01, 0.001) and experiment. Use learning rate schedules (decaying learning rate over time) or adaptive optimizers like Adam, RMSprop, or Adagrad, which dynamically adjust the learning rate.</li><li>**Not Scaling Input Features:**
+    - **Mistake:** If input features have vastly different scales, the loss landscape becomes elongated, making Gradient Descent take many small, zig-zagging steps to reach the minimum, leading to slow convergence.
+    - **How to Avoid:** Always perform feature scaling (standardization or normalization) on your input data before training. This ensures all features contribute equally to the gradient and creates a more spherical loss surface.</li><li>**Ignoring Local Minima/Saddle Points (for non-convex functions):**
+    - **Mistake:** Assuming Gradient Descent will always find the global optimum, especially in deep learning models with non-convex loss functions. The algorithm might get stuck in a suboptimal local minimum or a saddle point.
+    - **How to Avoid:** Use different random initializations, employ momentum-based optimizers, or leverage the inherent noise of SGD/Mini-Batch GD to potentially escape shallow local minima. For deep networks, architectural choices and regularization also play a role.</li><li>**Not Shuffling Data (for SGD/Mini-Batch GD):**
+    - **Mistake:** If data is not shuffled, especially in SGD or Mini-Batch GD, the model might learn patterns specific to the order of data, leading to biased updates and poor generalization. For example, if all positive examples are presented first, the model might overfit to them.
+    - **How to Avoid:** Always shuffle the training data at the beginning of each epoch when using SGD or Mini-Batch Gradient Descent.</li><li>**Premature Stopping or Too Many Epochs:**
+    - **Mistake:** Stopping training too early (underfitting) or training for too many epochs (overfitting, especially if not using regularization or validation sets).
+    - **How to Avoid:** Monitor the loss on a separate validation set. Implement early stopping, where training halts if the validation loss stops improving for a certain number of epochs.</li></ul></section>
+
+<section>
+  <h2>Summary</h2>
+  <div class="summary-box"><p>Gradient Descent is a cornerstone optimization algorithm in machine learning, designed to minimize a model&#x27;s loss function by iteratively adjusting its parameters. It works by calculating the gradient (direction of steepest ascent) of the loss and taking steps in the opposite direction, scaled by a learning rate. Variants like Batch, Stochastic, and Mini-Batch Gradient Descent offer trade-offs between computational efficiency and convergence stability. While powerful, challenges such as selecting an appropriate learning rate, handling local minima, and feature scaling must be addressed for effective model training. Mastery of Gradient Descent is essential for understanding how most modern AI models learn.</p></div>
+</section>
+
+<section><h2>Further Reading</h2><ul><li>Goodfellow, I., Bengio, Y., &amp; Courville, A. (2016). Deep Learning. MIT Press. (Chapter 8: Optimization for Training Deep Models)</li><li>Géron, A. (2019). Hands-On Machine Learning with Scikit-Learn, Keras, and TensorFlow (2nd ed.). O&#x27;Reilly Media. (Chapter 4: Training Models)</li><li>Nielsen, M. A. (2015). Neural Networks and Deep Learning. (Chapter 1: Using neural nets to recognize handwritten digits - includes a detailed explanation of gradient descent)</li><li>Ruder, S. (2016). An Overview of Gradient Descent Optimization Algorithms. arXiv preprint arXiv:1609.04747.</li></ul></section>
+
+
+<div class="footer">Generated by Notes Generation Agent · Artificial Intelligence &amp; Machine Learning</div>
+
+</body>
+</html>

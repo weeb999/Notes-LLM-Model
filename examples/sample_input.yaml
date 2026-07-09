@@ -1,0 +1,49 @@
+title: "AI, ML & Deep Learning — Comprehensive Notes"
+topics:
+  - Introduction to Artificial Intelligence
+  - Machine Learning Fundamentals
+  - Supervised Learning — Regression and Classification
+  - Unsupervised Learning — Clustering
+  - Neural Networks and Backpropagation
+  - Deep Learning — CNNs and RNNs
+  - Natural Language Processing Basics
+keywords:
+  - gradient descent
+  - loss function
+  - overfitting
+  - regularization
+  - TensorFlow
+  - PyTorch
+  - scikit-learn
+colab_links:
+  - https://colab.research.google.com/drive/1_uKBKK5SVfTImHS9P_TJU9XIRIkA2-Ry?usp=sharing
+  - https://colab.research.google.com/drive/15wDeOf0W-1ytgqWmEDVer-K6KV0koJKg?usp=sharing
+  - https://colab.research.google.com/drive/1QiSqVvSLxrrA88ZtVvBVcQbZzMMTiFnW
+  - https://colab.research.google.com/drive/1Lh7Phr_WeiI6Lkw_wUgf_SZEo8TSSsou
+  - https://colab.research.google.com/drive/1kiimM6qqc0YSo4ud0iw7RmH6sLvhH8zU?usp=sharing
+  - https://colab.research.google.com/drive/1c5RGPQPSQWd2GuwekSVmfBtxWWFdvDzC?usp=sharing
+  - https://colab.research.google.com/drive/1WxElQWxoAnLdrgkIbPu2FvAvr_lDKa2U?usp=sharing
+  - https://colab.research.google.com/drive/1aIeL3e6Y2Wh8_34r-Ki3vii5K474D8Eo?usp=sharing
+  - https://colab.research.google.com/drive/13jdYNo7qG8nQodX0Azax4FLGy2o2JUKB?usp=sharing
+  - https://colab.research.google.com/drive/19E6tyfo9EfuYevTwDKIlMiorI35Ev9fq?usp=sharing
+  - https://colab.research.google.com/drive/1eRicC2TBvnfI26KHvFP7UJ7kNBcdHmz_?usp=sharing
+  - https://colab.research.google.com/drive/1bhJUlmQWh-lRhxXWZOHlwRBOAU1u2_2i?usp=sharing
+  - https://colab.research.google.com/drive/1Hl4NjqjAILK3syvCQ-326JiBThqtSJHq?usp=sharing
+  - https://colab.research.google.com/drive/16-rWgPrRFCAfh1Lj-SxkRY9dzXf3ZijK?usp=sharing
+  - https://colab.research.google.com/drive/123IT9bJdUXQZx5lYbMMV9BtNDIueeWVU?usp=sharing
+  - https://colab.research.google.com/drive/1LxyCxKDlJXlq6Zah36BNzv8FN0Zvdw74?usp=sharing
+  - https://colab.research.google.com/drive/1G3N7pdR1ZUIn19xeTwkUyq_Tv-Y81sUC?usp=sharing
+  - https://colab.research.google.com/drive/1zVByYPOpdLNDQCv2kiRgA9jhc_BEncjb?usp=sharing
+  - https://colab.research.google.com/drive/1TnTUQmxc598eL4jJWYSZT0bg77btvjMz
+  - https://colab.research.google.com/drive/1dzSuADN4XU1LEljBbCunSIN-yowsMig-?usp=sharing
+  - https://colab.research.google.com/drive/1HdMqv28y4vYvdKnhEwrphxEv5j1p6JA0?usp=sharing
+  - https://colab.research.google.com/drive/1beJEZ3fTyJUhZOXOe4wQJGD-AJSIapHX?usp=sharing
+  - https://colab.research.google.com/drive/1Qc9coPu3zDPfb2Mi_4mXwFIO0PG2-MTp?usp=sharing
+  - https://colab.research.google.com/drive/15BF2LC2TEPM1KiRGnD_q9zt-BQtC44Uo?usp=sharing
+  - https://colab.research.google.com/drive/1cCJX9rq4Y58x26RoZyS1bzDz-3-Ks1WP?usp=sharing
+  - https://colab.research.google.com/drive/1Xi_lg9KxYOyTgPjnwQOhLuxKPa4pkkXZ?usp=sharing
+  - https://colab.research.google.com/drive/1aQKqGZtsIC0v7RlaE_OpEg8YRwA4jLFM?usp=sharing
+  - https://colab.research.google.com/drive/1PAWKyoJiCGCHYEAdYbavZvHozrGp0GPu?usp=sharing
+  - https://colab.research.google.com/drive/14S_20dOxlg7NQiJPMtp6KuVAWfwcj_2p?usp=sharing
+  - https://colab.research.google.com/drive/1Y172B7ypdX2UYIZhFgaoPitcNTzlmzHg?usp=sharing
+depth: detailed

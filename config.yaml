@@ -1,0 +1,32 @@
+# Notes Generation Agent Configuration
+
+subject:
+  name: "Artificial Intelligence and Machine Learning"
+  domains:
+    - AI
+    - ML
+    - DL
+
+generation:
+  # Target depth: concise | standard | detailed
+  depth: detailed
+  include_code_examples: true
+  include_diagrams: true
+  include_colab_references: true
+  max_tokens: 8000
+
+pdf:
+  page_size: A4
+  title_font_size: 24
+  heading_font_size: 16
+  body_font_size: 11
+  code_font_size: 9
+  margin_cm: 2.0
+  include_toc: true
+  include_page_numbers: true
+
+colab:
+  # Timeout for fetching Colab notebooks (seconds)
+  fetch_timeout: 30
+  extract_code_cells: true
+  extract_markdown_cells: true
